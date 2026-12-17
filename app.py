@@ -1,4 +1,5 @@
 
+import os
 import sqlite3
 from pathlib import Path
 from datetime import datetime
@@ -24,9 +25,19 @@ from predict import predict_image
 
 ROOT = Path(__file__).resolve().parent
 
-UPLOAD_FOLDER = ROOT / "uploads"
-DATABASE_FOLDER = ROOT / "database"
-DATABASE_PATH = DATABASE_FOLDER / "agrovision.db"
+# Render persistent disk paths can be configured through environment variables.
+UPLOAD_FOLDER = Path(
+    os.environ.get("UPLOAD_FOLDER", str(ROOT / "uploads"))
+)
+
+DATABASE_PATH = Path(
+    os.environ.get(
+        "DATABASE_PATH",
+        str(ROOT / "database" / "agrovision.db")
+    )
+)
+
+DATABASE_FOLDER = DATABASE_PATH.parent
 
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png"}
 MAX_FILE_SIZE = 8 * 1024 * 1024  # 8 MB
@@ -39,7 +50,11 @@ DATABASE_FOLDER.mkdir(parents=True, exist_ok=True)
 
 app = Flask(__name__)
 
-app.config["SECRET_KEY"] = "agrovision-development-key"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
+
+if not app.config["SECRET_KEY"]:
+    raise RuntimeError("SECRET_KEY environment variable is not configured.")
+
 app.config["UPLOAD_FOLDER"] = str(UPLOAD_FOLDER)
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE
 
@@ -132,7 +147,6 @@ def predict():
         unique_id = uuid4().hex[:8]
 
         saved_filename = f"{timestamp}_{unique_id}_{filename}"
-
         image_path = UPLOAD_FOLDER / saved_filename
 
         # Save uploaded image
@@ -235,7 +249,7 @@ def internal_server_error(error):
 
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False
     )
