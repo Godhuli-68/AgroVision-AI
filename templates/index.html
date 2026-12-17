@@ -1,0 +1,137 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | AgroVision AI{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="hero-tag">
+                    <i class="bi bi-stars"></i> AI POWERED AGRICULTURE
+                </span>
+
+                <h1>Detect Plant Diseases <span>Smarter & Faster</span></h1>
+
+                <p>
+                    Upload a leaf image and let our AI-powered system
+                    identify possible plant diseases and help you
+                    understand your plant's health.
+                </p>
+
+                <a href="#detection" class="btn btn-light hero-btn">
+                    Start Detection <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+
+            <div class="col-lg-5 text-center mt-4 mt-lg-0">
+                <div class="hero-icon">
+                    <i class="bi bi-leaf"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container detection-section" id="detection">
+
+    <div class="section-heading text-center">
+        <span>PLANT HEALTH ANALYSIS</span>
+        <h2>Upload Your Leaf Image</h2>
+        <p>Choose a clear image of a plant leaf for disease detection.</p>
+    </div>
+
+    <div class="upload-card">
+
+        <form action="{{ url_for('predict') }}"
+              method="POST"
+              enctype="multipart/form-data"
+              id="uploadForm">
+
+            <label for="leaf_image" class="upload-area" id="dropArea">
+
+                <div id="uploadPlaceholder">
+                    <div class="upload-icon">
+                        <i class="bi bi-cloud-arrow-up"></i>
+                    </div>
+
+                    <h4>Drag & Drop Your Image</h4>
+                    <p>or click below to browse files</p>
+
+                    <span class="browse-text">Browse Image</span>
+
+                    <small>Supported formats: JPG, JPEG, PNG · Maximum 8 MB</small>
+                </div>
+
+                <div id="previewContainer" class="preview-container d-none">
+                    <img id="imagePreview" src="" alt="Leaf preview">
+                    <h5 id="fileName" class="mt-3"></h5>
+                    <span class="text-success">Image selected successfully</span>
+                </div>
+
+            </label>
+
+            <input type="file"
+                   name="leaf_image"
+                   id="leaf_image"
+                   accept=".jpg,.jpeg,.png"
+                   hidden
+                   required>
+
+            <div class="text-center mt-4">
+                <button type="submit" class="btn btn-detect" id="detectButton">
+                    <i class="bi bi-search me-2"></i> Detect Plant Disease
+                </button>
+            </div>
+
+            <div id="loadingMessage" class="loading-message d-none">
+                <div class="spinner-border text-success"></div>
+                <p>Analyzing your leaf image with AgroVision AI...</p>
+                <small>Please wait. Do not refresh the page.</small>
+            </div>
+
+        </form>
+    </div>
+
+</section>
+
+<section class="features-section">
+    <div class="container">
+        <div class="text-center section-heading">
+            <span>OUR CAPABILITIES</span>
+            <h2>Smart Plant Health Technology</h2>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-camera"></i>
+                    <h4>Image Analysis</h4>
+                    <p>Upload plant leaf images for automated image-based analysis.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-cpu"></i>
+                    <h4>AI Detection</h4>
+                    <p>MobileNetV2-based deep learning model predicts among 38 classes.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-clock-history"></i>
+                    <h4>Prediction History</h4>
+                    <p>Access previously saved image prediction records.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

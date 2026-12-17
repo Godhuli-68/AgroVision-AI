@@ -1,0 +1,30 @@
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Flask
+instance/
+
+# Uploaded images
+uploads/*
+!uploads/.gitkeep
+
+# Local database
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# Dataset
+dataset/tfds/
+dataset/splits/*.csv
+!dataset/splits/class_names.json
+
+# Temporary files
+*.log
+.DS_Store

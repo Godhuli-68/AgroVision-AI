@@ -1,0 +1,83 @@
+
+{% extends "base.html" %}
+
+{% block title %}Prediction History | AgroVision AI{% endblock %}
+
+{% block content %}
+
+<section class="history-section">
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span>YOUR ANALYSIS RECORDS</span>
+            <h2>Prediction History</h2>
+            <p>Review your previously analyzed plant leaf images.</p>
+        </div>
+
+        <div class="history-card">
+
+            {% if records %}
+
+                <div class="table-responsive">
+                    <table class="table align-middle history-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Leaf Image</th>
+                                <th>Predicted Disease</th>
+                                <th>Confidence</th>
+                                <th>Date & Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td>#{{ record.id }}</td>
+
+                                <td>
+                                    <img
+                                        src="{{ url_for('uploaded_file', filename=record.image_name) }}"
+                                        class="history-image"
+                                        alt="Leaf image">
+                                </td>
+
+                                <td>
+                                    {{ record.predicted_class.replace('___', ' - ').replace('_', ' ') }}
+                                </td>
+
+                                <td>
+                                    <span class="confidence-badge">
+                                        {{ record.confidence }}%
+                                    </span>
+                                </td>
+
+                                <td>{{ record.created_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="empty-history">
+                    <i class="bi bi-folder2-open"></i>
+                    <h4>No Predictions Yet</h4>
+                    <p>Your analyzed leaf images will appear here.</p>
+
+                    <a href="{{ url_for('home') }}" class="btn btn-detect">
+                        Start Detection
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
