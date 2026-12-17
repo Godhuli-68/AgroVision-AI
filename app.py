@@ -1,6 +1,14 @@
 
 import os
+
+# ---------------- TENSORFLOW CONFIGURATION ----------------
+
+# Must be set before importing predict.py or TensorFlow.
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+
 import sqlite3
+import time
 from pathlib import Path
 from datetime import datetime
 from uuid import uuid4
@@ -25,7 +33,6 @@ from predict import predict_image
 
 ROOT = Path(__file__).resolve().parent
 
-# Render persistent disk paths can be configured through environment variables.
 UPLOAD_FOLDER = Path(
     os.environ.get("UPLOAD_FOLDER", str(ROOT / "uploads"))
 )
@@ -53,7 +60,9 @@ app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
 
 if not app.config["SECRET_KEY"]:
-    raise RuntimeError("SECRET_KEY environment variable is not configured.")
+    raise RuntimeError(
+        "SECRET_KEY environment variable is not configured."
+    )
 
 app.config["UPLOAD_FOLDER"] = str(UPLOAD_FOLDER)
 app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_SIZE
@@ -81,7 +90,6 @@ def initialize_database():
         connection.commit()
 
 
-# Initialize database when application loads
 initialize_database()
 
 
@@ -95,7 +103,7 @@ def allowed_file(filename):
 
 
 def validate_image(image_path):
-    """Check whether the uploaded file is a valid image."""
+    """Validate the actual uploaded image content."""
 
     try:
         with Image.open(image_path) as image:
@@ -119,6 +127,8 @@ def home():
 @app.route("/predict", methods=["POST"])
 def predict():
 
+    app.logger.info("Prediction request received.")
+
     if "leaf_image" not in request.files:
         flash("Please select a leaf image.")
         return redirect(url_for("home"))
@@ -134,6 +144,7 @@ def predict():
         return redirect(url_for("home"))
 
     saved_filename = None
+    start_time = time.time()
 
     try:
         filename = secure_filename(file.filename)
@@ -142,7 +153,7 @@ def predict():
             flash("Invalid image filename.")
             return redirect(url_for("home"))
 
-        # Generate unique filename
+        # Generate a unique filename
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         unique_id = uuid4().hex[:8]
 
@@ -152,14 +163,28 @@ def predict():
         # Save uploaded image
         file.save(image_path)
 
-        # Validate actual image content
+        app.logger.info("Image uploaded: %s", saved_filename)
+
+        # Validate image content
         if not validate_image(image_path):
             image_path.unlink(missing_ok=True)
             flash("Uploaded file is not a valid image.")
             return redirect(url_for("home"))
 
+        app.logger.info("Image validation successful.")
+
         # Generate AI prediction
+        app.logger.info("Starting TensorFlow prediction.")
+
+        prediction_start = time.time()
         result = predict_image(image_path)
+
+        prediction_duration = time.time() - prediction_start
+
+        app.logger.info(
+            "Prediction completed in %.2f seconds.",
+            prediction_duration
+        )
 
         # Save prediction to database
         with get_connection() as connection:
@@ -180,6 +205,11 @@ def predict():
 
             connection.commit()
 
+        app.logger.info(
+            "Prediction saved successfully. Total time: %.2f seconds.",
+            time.time() - start_time
+        )
+
         return render_template(
             "result.html",
             result=result,
@@ -187,14 +217,18 @@ def predict():
         )
 
     except Exception:
-        app.logger.exception("Image prediction failed")
+        app.logger.exception("Image prediction failed.")
 
-        # Remove uploaded file if prediction or saving fails
+        # Remove uploaded file if prediction or database saving fails
         if saved_filename:
             failed_image = UPLOAD_FOLDER / saved_filename
             failed_image.unlink(missing_ok=True)
 
-        flash("Unable to process this image. Please try another leaf image.")
+        flash(
+            "Unable to process this image. "
+            "Please try another leaf image."
+        )
+
         return redirect(url_for("home"))
 
 
